@@ -230,6 +230,10 @@ void sig_handler(int sig)
     	/* get stack trace first */
     	_print_stack_backtrace();
     	CcspNotifyCompTraceInfo(("Signal %d received, exiting!\n", sig));
+        #ifdef FEATURE_SUPPORT_RDKLOG
+        rdk_logger_deinit();
+        #endif
+        ssp_Mbi_Finalize(NULL);
     	exit(0);
     }
 
@@ -296,9 +300,12 @@ int main(int argc, char* argv[])
                 rc = strcpy_s(g_Subsystem, sizeof(g_Subsystem), argv[idx+1]);
 	        if(rc != EOK)
 	        {
-		    ERR_CHK(rc);
-                    CcspNotifyCompTraceError(("exit ERROR %s:%d\n", __FUNCTION__, __LINE__));
-		    exit(1);
+		        ERR_CHK(rc);
+                CcspNotifyCompTraceError(("exit ERROR %s:%d\n", __FUNCTION__, __LINE__));
+                #ifdef FEATURE_SUPPORT_RDKLOG
+                rdk_logger_deinit();
+                #endif
+		        exit(1);
 	        }
             }
             else
@@ -359,6 +366,10 @@ int main(int argc, char* argv[])
    if(ret != 0)
    {
      CcspNotifyCompTraceError(("exit ERROR %s:%d\n", __FUNCTION__, __LINE__));
+     #ifdef FEATURE_SUPPORT_RDKLOG
+     rdk_logger_deinit();
+     #endif
+     ssp_Mbi_Finalize(NULL);
      exit(1);
    }
 #ifdef _COSA_SIM_
@@ -370,6 +381,10 @@ int main(int argc, char* argv[])
     if (err != CCSP_SUCCESS)
     {
         fprintf(stderr, "Cdm_Init: %s\n", Cdm_StrError(err));
+        #ifdef FEATURE_SUPPORT_RDKLOG
+        rdk_logger_deinit();
+        #endif
+        ssp_Mbi_Finalize(NULL);
         exit(1);
     }
     //rdk_logger_init("/fss/gw/lib/debug.ini");
@@ -393,6 +408,10 @@ int main(int argc, char* argv[])
            if(ret != 0)
            {
              CcspNotifyCompTraceError(("exit ERROR %s:%d\n", __FUNCTION__, __LINE__));
+             #ifdef FEATURE_SUPPORT_RDKLOG
+             rdk_logger_deinit();
+             #endif
+             ssp_Mbi_Finalize(NULL);
              exit(1);
            }
         }
@@ -402,6 +421,10 @@ int main(int argc, char* argv[])
 	if (err != CCSP_SUCCESS)
 	{
 	fprintf(stderr, "Cdm_Term: %s\n", Cdm_StrError(err));
+    #ifdef FEATURE_SUPPORT_RDKLOG
+    rdk_logger_deinit();
+    #endif
+    ssp_Mbi_Finalize(NULL);
 	exit(1);
 	}
 
@@ -409,8 +432,14 @@ int main(int argc, char* argv[])
     if (ANSC_STATUS_SUCCESS != returnStatus)
     {
       CcspNotifyCompTraceError(("exit ERROR %s:%d\n", __FUNCTION__, __LINE__));
+      #ifdef FEATURE_SUPPORT_RDKLOG
+      rdk_logger_deinit();
+      #endif
       exit(1);
     }
+    #ifdef FEATURE_SUPPORT_RDKLOG
+    rdk_logger_deinit();
+    #endif
     return 0;
 }
 
