@@ -50,6 +50,10 @@
 #include "breakpad_wrapper.h"
 #endif
 
+#include <stdbool.h>
+#include "cap.h"
+static cap_user appcaps;
+
 extern char*                                pComponentName;
 #define DEBUG_INI_NAME  "/etc/debug.ini"
 char                                        g_Subsystem[32]         = {0};
@@ -231,6 +235,33 @@ void sig_handler(int sig)
 
 }
 
+int drop_root()
+{
+    bool ret = false;
+    int retval = 0;
+    ret = isBlocklisted();
+    if(ret)
+    {
+        CcspNotifyCompTraceInfo(("NonRoot feature is disabled\n"));
+    }
+    else
+    {
+    CcspNotifyCompTraceInfo(("NonRoot feature is enabled, dropping root privileges for notify_comp process\n"));
+    appcaps.caps = NULL;
+    appcaps.user_name = NULL;
+
+    if(init_capability() != NULL) {
+        if(drop_root_caps(&appcaps) != -1) {
+            if(update_process_caps(&appcaps) != -1) {
+                read_capability(&appcaps);
+                retval = 1;
+              }
+           }
+        }
+     }
+     return retval;
+}
+
 int main(int argc, char* argv[])
 {
     ANSC_STATUS                     returnStatus       = ANSC_STATUS_SUCCESS;
@@ -292,6 +323,11 @@ int main(int argc, char* argv[])
     {
         AnscCopyString(g_NotifyName, CCSP_COMPONENT_NAME_NOTIFYCOMPONENT);
     }
+
+    if(!drop_root()) {
+        CcspNotifyCompTraceError(("drop_root method failed!\n"));
+    }
+
     if ( bRunAsDaemon ) 
         daemonize();
 
