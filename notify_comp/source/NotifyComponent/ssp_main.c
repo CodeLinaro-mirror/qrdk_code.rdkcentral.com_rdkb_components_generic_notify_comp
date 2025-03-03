@@ -241,15 +241,7 @@ void sig_handler(int sig)
 
 int drop_root()
 {
-    bool ret = false;
     int retval = 0;
-    ret = isBlocklisted();
-    if(ret)
-    {
-        CcspNotifyCompTraceInfo(("NonRoot feature is disabled\n"));
-    }
-    else
-    {
     CcspNotifyCompTraceInfo(("NonRoot feature is enabled, dropping root privileges for notify_comp process\n"));
     appcaps.caps = NULL;
     appcaps.user_name = NULL;
@@ -259,11 +251,10 @@ int drop_root()
             if(update_process_caps(&appcaps) != -1) {
                 read_capability(&appcaps);
                 retval = 1;
-              }
-           }
+            }
         }
-     }
-     return retval;
+    }
+    return retval;
 }
 
 int main(int argc, char* argv[])
